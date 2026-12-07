@@ -20,7 +20,7 @@ builder.Services.AddSession(options =>
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IPasswordHasher<GymMember>, PasswordHasher<GymMember>>();
 
@@ -59,5 +59,16 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+if (args.Contains("--seed-demo", StringComparer.OrdinalIgnoreCase))
+{
+    using var scope = app.Services.CreateScope();
+    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<GymMember>>();
+    await context.Database.MigrateAsync();
+    await DemoDataSeeder.SeedAsync(context, passwordHasher);
+    Console.WriteLine("SQL Server database is ready with demo data.");
+    return;
+}
 
 app.Run();

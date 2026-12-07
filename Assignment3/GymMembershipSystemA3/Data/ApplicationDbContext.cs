@@ -36,6 +36,34 @@ namespace GymMembershipSystemA3.Data
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<GymMember>()
+                .Property(member => member.Email)
+                .HasMaxLength(200);
+
+            modelBuilder.Entity<GymMember>()
+                .Property(member => member.PhoneNumber)
+                .HasMaxLength(10);
+
+            modelBuilder.Entity<GymMember>()
+                .Property(member => member.FullName)
+                .HasMaxLength(150);
+
+            modelBuilder.Entity<GymMember>()
+                .Property(member => member.Role)
+                .HasMaxLength(20);
+
+            modelBuilder.Entity<MembershipPlan>()
+                .Property(plan => plan.Name)
+                .HasMaxLength(100);
+
+            modelBuilder.Entity<MembershipPlan>()
+                .Property(plan => plan.Price)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<GymSubscription>()
+                .Property(subscription => subscription.Status)
+                .HasMaxLength(20);
+
+            modelBuilder.Entity<GymMember>()
                 .HasIndex(member => member.Email)
                 .IsUnique();
 
@@ -64,7 +92,7 @@ namespace GymMembershipSystemA3.Data
             modelBuilder.Entity<GymVisit>()
                 .HasIndex(visit => visit.GymMemberId)
                 .IsUnique()
-                .HasFilter("\"CheckOutAt\" IS NULL");
+                .HasFilter("[CheckOutAt] IS NULL");
         }
     }
 }
